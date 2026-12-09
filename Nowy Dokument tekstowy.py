@@ -1,6 +1,3 @@
-# Kalkulator z wykorzystaniem odwróconej notacji polskiej (ONP)
-# Program nie używa eval(), exec() ani żadnych importów.
-
 DZIALANIA = ["+", "-", "*", "/"]
 CYFRY = "0123456789."
 
@@ -32,14 +29,11 @@ def podziel_na_elementy(tekst):
         if znak == " ":
             i += 1
 
-        # minus jest znakiem liczby ujemnej, gdy jest na początku,
-        # po innym działaniu albo po nawiasie otwierającym
         elif znak in CYFRY or (znak == "-" and (len(elementy) == 0 or elementy[-1] in DZIALANIA or elementy[-1] == "(")):
             liczba = ""
             if znak == "-":
                 liczba = "-"
                 i += 1
-            # wczytujemy kolejne cyfry (i kropkę) tworzące liczbę
             while i < len(tekst) and tekst[i] in CYFRY:
                 liczba = liczba + tekst[i]
                 i += 1
@@ -55,12 +49,12 @@ def podziel_na_elementy(tekst):
 
 
 def sprawdz_wyrazenie(elementy):
-    # Sprawdza nawiasy oraz to, czy liczby i działania stoją we właściwej kolejności
+    # Sprawdzaniue nawiasow i czy liczba w wlasciwym miejcu
     if len(elementy) == 0:
         raise ValueError("Nie podano wyrażenia.")
 
     licznik_nawiasow = 0
-    oczekuje_liczby = True  # na początku musi być liczba albo "("
+    oczekuje_liczby = True  
 
     for element in elementy:
         if element == "(":
@@ -89,39 +83,34 @@ def sprawdz_wyrazenie(elementy):
 
 
 def na_onp(elementy):
-    # Zamienia zwykłe wyrażenie na ONP (algorytm stacji rozrządowej)
-    wynik = []  # tu zapisujemy wyrażenie w ONP
-    stos = []   # na stosie trzymamy działania i nawiasy
+    wynik = []  
+    stos = []   
 
     for element in elementy:
         if element in DZIALANIA:
-            # zdejmujemy ze stosu działania o większym lub równym priorytecie
             while len(stos) > 0 and stos[-1] != "(" and priorytet(stos[-1]) >= priorytet(element):
                 wynik.append(stos.pop())
             stos.append(element)
         elif element == "(":
             stos.append(element)
         elif element == ")":
-            # przenosimy działania do wyniku aż do znalezienia "("
             while stos[-1] != "(":
                 wynik.append(stos.pop())
-            stos.pop()  # usuwamy "(" ze stosu
+            stos.pop()  
         else:
-            wynik.append(element)  # liczby od razu trafiają do wyniku
+            wynik.append(element)  
 
-    # na koniec przenosimy wszystko, co zostało na stosie
     while len(stos) > 0:
         wynik.append(stos.pop())
     return wynik
 
 
 def oblicz_onp(onp):
-    # Oblicza wartość wyrażenia zapisanego w ONP
     stos = []
     for element in onp:
         if element in DZIALANIA:
-            b = stos.pop()  # drugi składnik (zdejmowany jako pierwszy)
-            a = stos.pop()  # pierwszy składnik
+            b = stos.pop()  
+            a = stos.pop()  
             if element == "+":
                 stos.append(a + b)
             elif element == "-":
@@ -138,9 +127,9 @@ def oblicz_onp(onp):
 
 
 def formatuj_wynik(wynik):
-    wynik = round(wynik, 10)  # usuwa drobne błędy zaokrągleń
+    wynik = round(wynik, 10)  
     if wynik == int(wynik):
-        return str(int(wynik))  # 14.0 pokazujemy jako 14
+        return str(int(wynik))  
     return str(wynik)
 
 
